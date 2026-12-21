@@ -18,6 +18,7 @@ func main() {
 
 	var cfg config.RPCConfig
 	conf.MustLoad(*file, &cfg)
+	logx.MustSetup(cfg.Log)
 	deps, err := svc.NewServiceContext(context.Background(), cfg.MySQL)
 	logx.Must(err)
 	defer deps.Close()

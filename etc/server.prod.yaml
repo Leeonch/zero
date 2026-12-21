@@ -1,0 +1,6 @@
+Name: iam-server
+Host: 127.0.0.1
+Port: 3001
+Log:
+  Encoding: json
+  Stat: true

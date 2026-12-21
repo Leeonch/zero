@@ -1,3 +1,6 @@
 Name: iam-service
 Host: 0.0.0.0
 Port: 3000
+Log:
+  Encoding: plain
+  Stat: false

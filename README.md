@@ -12,4 +12,6 @@
 
 [程序入口](cmd/README.md) · [配置和 MySQL](etc/README.md) · [内部包](internal/README.md)
 
+默认使用开发配置，输出纯文本并关闭统计日志。生产环境用 `-f etc/<入口名>.prod.yaml` 启用 JSON 日志，详见[日志配置](etc/README.md#日志)。
+
 运行 `go test ./...` 检查全部包。
