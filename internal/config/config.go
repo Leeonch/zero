@@ -5,8 +5,12 @@ package config
 
 import "github.com/zeromicro/go-zero/rest"
 
-type Config struct {
+type HTTPConfig struct {
 	rest.RestConf
+	MySQL *MySQLConfig `json:",optional"`
+}
+
+type RPCConfig struct {
 	GRPCListenOn string
 	MySQL        *MySQLConfig `json:",optional"`
 }

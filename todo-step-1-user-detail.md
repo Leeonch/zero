@@ -15,7 +15,7 @@
 
 - [x] 在 [internal/config](internal/config/README.md) 定义 MySQL 配置，通过 `-f` 指定本地配置，通过 `IAM_MYSQL_PASSWORD` 环境变量传入密码。[配置示例](etc/README.md)
 - [x] 在 [internal/svc](internal/svc/README.md) 使用 `database/sql` 和 MySQL 驱动组装进程共享的连接池，供后续用户查询注入。
-- [x] 启动时用带超时的 `PingContext` 检查连接，失败时退出。[cmd/iam](cmd/iam/README.md) 在服务正常退出时关闭连接池。
+- [x] 启动时用带超时的 `PingContext` 检查连接，失败时退出。[cmd/server](cmd/server/main.go) 在服务正常退出时关闭连接池。
 - [ ] 用测试配置验证登录成功。目标端口可达，测试配置通过 TLS 到达 MySQL 登录阶段，服务器返回 `1045 Access denied`。核对密码及该账号对当前连接来源的授权后重试。
 
 ## 1.3 实现可复用的用户详情查询
@@ -26,7 +26,7 @@
 
 ## 1.4 接通管理端 HTTP 路由
 
-- [ ] 沿用 [cmd/iam](cmd/iam/README.md) 的路由注册方式。由 [internal/handler](internal/handler/README.md) 读取查询参数、按 NestJS 的 `@IsUUID()` 和白名单规则校验，再用 [internal/logic](internal/logic/README.md) 调用用户详情查询。在 [internal/types](internal/types/README.md) 定义 HTTP 结构。
+- [ ] 沿用 [cmd/server](cmd/server/main.go) 的路由注册方式。由 [internal/server/handler](internal/server/README.md) 读取查询参数、按 NestJS 的 `@IsUUID()` 和白名单规则校验，再用 [internal/server/logic](internal/server/README.md) 调用用户详情查询。在 [internal/server/types](internal/server/README.md) 定义 HTTP 结构。
 - [ ] 在 [internal/httpapi](internal/httpapi/README.md) 处理详情接口的响应。以 [成功包装](../iam-server/src/common/interceptors/transform.interceptor.ts)、[异常过滤器](../iam-server/src/common/filters/http-exception.filter.ts)和[全局校验配置](../iam-server/src/main.ts)为依据：
   - **200** 返回 `code: 0`、`message: "success"`、`data` 和 `timestamp`。`data` 包含 `id`、`username`、`displayName`、`avatarUrl`、`status`、`createdAt`、`updatedAt`。
   - **400 / 404** 返回 `code: -1`、`message`、`data: null`、`timestamp` 和 `path`。`path` 包含原请求的查询字符串。400 的 `message` 以基线响应为准，404 的 `message` 为 `用户不存在`。
@@ -34,7 +34,7 @@
 
 ## 1.5 对照验收
 
-- [ ] 对改动的 Go 文件执行 `gofmt`，运行 `go test ./...`。从仓库根目录运行 `go run ./cmd/iam -f <本地测试配置路径>`，实际调用下面的用例，并验证 `GET /hello` 与 gRPC 监听端口。
+- [ ] 对改动的 Go 文件执行 `gofmt`，运行 `go test ./...`。从仓库根目录运行 `go run ./cmd/server -f <本地测试配置路径>`，实际调用下面的用例，另行启动 service 和 rpc 验证 HTTP 与 gRPC 监听端口。
 - [ ] 对两个服务发送相同的请求，逐项核对 HTTP 状态码、JSON 字段、值与类型。响应生成时间 `timestamp` 核对格式和合理范围，库内的 `createdAt` 和 `updatedAt` 核对实际值是否一致。
 
 | 请求或数据条件 | 预期结果 |

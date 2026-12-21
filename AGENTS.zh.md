@@ -2,16 +2,16 @@
 
 本项目以学习 Go 为目的，同时将现有的 NestJS `iam-server` 迁移到 Go。优先采用简明、符合 Go 惯例的写法，方便阅读和学习。按功能逐步迁移，并对照原服务验证行为。
 
-本仓库包含一个 Go 服务，在同一进程中运行 go-zero HTTP 和 gRPC。Go 模块路径为 `example.com/iam-service`。当前的 HTTP 示例为 `GET /hello`，gRPC 监听器尚未注册业务方法。
+Go 模块 `example.com/iam-service` 包含三个独立程序。客户端暂未注册路由，管理端提供 GET /healthz，gRPC 仅提供健康检查。
 
 ## 仓库布局
 
-- `cmd/iam/` 是可执行程序的入口，负责读取配置、组装依赖，并启动两个监听器。
-- `etc/iam.yaml` 保存运行配置，`internal/config/` 定义对应的 Go 配置类型。
+- `cmd/server/`、`cmd/service/`、`cmd/rpc/` 分别启动管理端 HTTP、客户端 HTTP 和 gRPC。
+- `etc/` 保存运行配置，`internal/config/` 定义对应的 Go 配置类型。
 - `internal/svc/` 组装服务的共享依赖。
-- `internal/handler/` 处理 HTTP 请求和响应，`internal/logic/` 编排 HTTP 用例，`internal/types/` 定义 HTTP 请求和响应类型。
+- `internal/server/` 和 `internal/service/` 分别管理各自的 HTTP 请求处理、用例和类型。
 - `internal/httpapi/` 可用于存放共用的 HTTP 协议辅助代码，`internal/rpc/` 存放 gRPC 服务实现。
-- `internal/authentication/`、`internal/rbac/`、`internal/session/` 和 `internal/user/` 用于存放 IAM 业务代码。根目录下的 `user/` 包目前供 Hello World 示例使用。
+- `internal/authentication/`、`internal/rbac/`、`internal/session/` 和 `internal/user/` 用于存放 IAM 业务代码。
 
 ## 实现与迁移
 
@@ -25,8 +25,10 @@
 在仓库根目录运行以下命令。
 
 ```sh
-go run ./cmd/iam
+go run ./cmd/service
+go run ./cmd/server
+go run ./cmd/rpc
 go test ./...
 ```
 
-使用 `gofmt` 格式化改动过的 Go 文件。修改启动流程、配置或路由时，启动服务并验证受影响的入口。默认监听地址定义在 `etc/iam.yaml` 中，可以通过 `-f` 指定其他配置文件。
+使用 `gofmt` 格式化改动过的 Go 文件。修改启动流程、配置或路由时，启动服务并验证受影响的入口。默认监听地址定义在 `etc/` 中，可以通过 `-f` 指定其他配置文件。

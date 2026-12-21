@@ -2,16 +2,16 @@
 
 This project is for learning Go through the migration of the existing NestJS `iam-server` to Go. Favor simple, idiomatic Go so the implementation is easy to read and learn from. Migrate one capability at a time and verify its behavior against the original service.
 
-This repository contains a single Go service that runs go-zero HTTP and gRPC in the same process. The module path is `example.com/iam-service`. The current HTTP example is `GET /hello`, and the gRPC listener has no registered application methods yet.
+One Go module (`example.com/iam-service`) builds three independent programs. Client HTTP has no registered routes, admin HTTP serves GET /healthz, and gRPC provides health checks only.
 
 ## Repository layout
 
-- `cmd/iam/` is the executable entry point. It loads configuration, wires dependencies, and starts both listeners.
-- `etc/iam.yaml` holds runtime settings. `internal/config/` defines the corresponding Go configuration types.
+- `cmd/server/`, `cmd/service/`, and `cmd/rpc/` start admin HTTP, client HTTP, and gRPC respectively.
+- `etc/` holds runtime settings. `internal/config/` defines the corresponding Go configuration types.
 - `internal/svc/` assembles shared dependencies for the service.
-- `internal/handler/` handles HTTP requests and responses. `internal/logic/` coordinates HTTP use cases, and `internal/types/` defines HTTP request and response types.
+- `internal/server/` and `internal/service/` own their respective HTTP handlers, use cases, and types.
 - `internal/httpapi/` is available for shared HTTP protocol helpers. `internal/rpc/` is where gRPC service implementations belong.
-- `internal/authentication/`, `internal/rbac/`, `internal/session/`, and `internal/user/` are reserved for IAM business code. The top-level `user/` package currently serves the Hello World example.
+- `internal/authentication/`, `internal/rbac/`, `internal/session/`, and `internal/user/` are reserved for IAM business code.
 
 ## Implementation and migration
 
@@ -25,8 +25,10 @@ This repository contains a single Go service that runs go-zero HTTP and gRPC in 
 Run these commands from the repository root:
 
 ```sh
-go run ./cmd/iam
+go run ./cmd/service
+go run ./cmd/server
+go run ./cmd/rpc
 go test ./...
 ```
 
-Use `gofmt` on changed Go files. For changes to startup, configuration, or routing, start the service and exercise the affected entry point. The default addresses are configured in `etc/iam.yaml`, and `-f` selects an alternate configuration file.
+Use `gofmt` on changed Go files. For changes to startup, configuration, or routing, start the service and exercise the affected entry point. The default addresses are configured in `etc/`, and `-f` selects an alternate configuration file.

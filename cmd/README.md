@@ -1,5 +1,3 @@
-# cmd
+# 程序入口
 
-放可执行程序的入口。当前只有 [`iam/`](iam/README.md)，负责启动 IAM 服务。
-
-对应原 NestJS 的 `src/main.ts` 所在的应用入口。NestJS 把入口放在 `src/` 中，Go 在这里用 `cmd/` 集中放入口。
+server 对应 src/iam-server，service 对应 src/iam-service，rpc 对应 src/iam-rpc。每个 main.go 读取自己的配置并创建独立的 ServiceContext。启动命令见[项目说明](../README.md)。

@@ -19,13 +19,12 @@ import (
 )
 
 type ServiceContext struct {
-	Config config.Config
-	DB     *sql.DB
+	DB *sql.DB
 }
 
-func NewServiceContext(ctx context.Context, c config.Config) (*ServiceContext, error) {
-	service := &ServiceContext{Config: c}
-	if c.MySQL == nil {
+func NewServiceContext(ctx context.Context, mysqlConfig *config.MySQLConfig) (*ServiceContext, error) {
+	service := &ServiceContext{}
+	if mysqlConfig == nil {
 		return service, nil
 	}
 
@@ -35,14 +34,14 @@ func NewServiceContext(ctx context.Context, c config.Config) (*ServiceContext, e
 	}
 
 	cfg := mysql.NewConfig()
-	cfg.User = c.MySQL.User
+	cfg.User = mysqlConfig.User
 	cfg.Passwd = password
 	cfg.Net = "tcp"
-	cfg.Addr = net.JoinHostPort(c.MySQL.Host, strconv.Itoa(c.MySQL.Port))
-	cfg.DBName = c.MySQL.Database
+	cfg.Addr = net.JoinHostPort(mysqlConfig.Host, strconv.Itoa(mysqlConfig.Port))
+	cfg.DBName = mysqlConfig.Database
 	cfg.ParseTime = true
 	cfg.TLSConfig = "true"
-	if c.MySQL.TLSSkipVerify {
+	if mysqlConfig.TLSSkipVerify {
 		cfg.TLSConfig = "skip-verify"
 	}
 
@@ -61,4 +60,10 @@ func NewServiceContext(ctx context.Context, c config.Config) (*ServiceContext, e
 
 	service.DB = db
 	return service, nil
+}
+
+func (s *ServiceContext) Close() {
+	if s.DB != nil {
+		s.DB.Close()
+	}
 }

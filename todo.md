@@ -54,7 +54,7 @@
 
 ## 7. 发布契约与服务替换
 
-- [ ] 迁移原 `GET /` 的响应和 `GET /iam-service/proto/iam/v1/identity.proto` 下载，核对下载内容、内容类型、文件名及缓存响应头。处理当前 Go 的 `GET /hello` 示例，更新入口说明。
+- [ ] 迁移原 `GET /` 的响应和 `GET /iam-service/proto/iam/v1/identity.proto` 下载，核对下载内容、内容类型、文件名及缓存响应头。
 - [ ] 提供原有 Swagger / OpenAPI 入口。核对 `/iam-server/api` 的管理端文档、`/iam-service/api` 和 `/iam-service/api-json` 的五个客户端接口，以及现有调用方使用的 operation ID、请求响应结构和安全声明。
 - [ ] 核对部署所需的启动参数、MySQL、HTTP / gRPC 监听、签发配置、Origin 和 Cookie 配置。启动 Go 实例验证两个监听端口及退出行为。
 - [ ] 在同一份初始数据的独立测试库上，对照两个实现的 HTTP 响应、gRPC 结果和写入副作用；用现有管理端、客户端及业务后端完成集成验证。
@@ -63,4 +63,4 @@
 ## 每项验收
 
 - [ ] 记录原控制器、DTO、服务及相关测试的路径，核对成功、错误、边界值和副作用后再勾选。
-- [ ] 对改动的 Go 文件执行 `gofmt`，运行 `go test ./...`。涉及启动、配置或路由时，执行 `go run ./cmd/iam` 并实际调用受影响的 HTTP 或 gRPC 入口。可用 `-f` 指定测试配置。
+- [ ] 对改动的 Go 文件执行 `gofmt`，运行 `go test ./...`。涉及启动、配置或路由时，按需启动 `cmd/server`、`cmd/service` 或 `cmd/rpc` 并实际调用受影响的 HTTP 或 gRPC 入口。可用 `-f` 指定测试配置。

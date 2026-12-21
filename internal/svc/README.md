@@ -1,5 +1,3 @@
-# internal/svc
+# 依赖组装
 
-放 go-zero 的 `ServiceContext` 和依赖组装代码。当前只注入配置，迁移时在此创建并传入数据库连接、业务服务等依赖。
-
-对应原 NestJS 的 `src/app.module.ts` 以及 `src/modules/` 下各 `*.module.ts` 中注册和连接 Provider 的部分。Go 通过构造函数显式传递依赖。
+每个进程单独创建 ServiceContext。配置 MySQL 时建立连接池并检查连接，退出时调用 Close 释放资源。

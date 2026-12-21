@@ -1,15 +1,15 @@
 # IAM Service
 
-这是 IAM 服务的 Go 项目。当前可从仓库根目录执行 `go run ./cmd/iam`。HTTP 暂时提供 `GET /hello`，gRPC 已监听，业务方法待迁移。
+从 NestJS 迁移到 Go 的 IAM 项目。三个程序共用一个 Go 模块，可分别编译、启动和部署。在仓库根目录打开三个终端，按需运行以下命令。
 
-## 目录
+| 程序 | 启动命令 | 默认监听 | 当前可验证的接口 |
+| --- | --- | --- | --- |
+| 客户端 HTTP | `go run ./cmd/service` | `0.0.0.0:3000` | 暂无路由 |
+| 管理端 HTTP | `go run ./cmd/server` | `127.0.0.1:3001` | [GET /healthz](http://127.0.0.1:3001/healthz) |
+| 内部 gRPC | `go run ./cmd/rpc` | `127.0.0.1:50051` | `grpc.health.v1.Health/Check`，服务名为空 |
 
-- [`cmd/`](cmd/README.md) 放可执行程序，当前入口在 [`cmd/iam/`](cmd/iam/README.md)。
+原来的 `cmd/iam` 已拆分。旧配置中的 HTTP 字段放进客户端配置，GRPCListenOn 放进 RPC 配置。需要 MySQL 的进程分别配置连接。健康检查仅表示进程可响应，IAM 业务接口待迁移。
 
-- [`etc/`](etc/README.md) 放运行配置。
+[程序入口](cmd/README.md) · [配置和 MySQL](etc/README.md) · [内部包](internal/README.md)
 
-- [`internal/`](internal/README.md) 放服务的私有代码，包括协议入口、依赖组装和 IAM 业务包。
-
-- [`user/`](user/README.md) 是当前 Hello World 示例用的 Go 包。
-
-原 NestJS 项目的启动文件是 `src/main.ts`，业务集中在 `src/modules/`，管理端 HTTP 入口集中在 `src/iam-server/`。各目录的 README 说明了对应代码的位置。
+运行 `go test ./...` 检查全部包。
