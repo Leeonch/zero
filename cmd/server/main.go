@@ -15,17 +15,37 @@ import (
 )
 
 func main() {
+	cfg := mustLoadConfig()
+
+	deps := mustNewServiceContext(cfg.MySQL)
+	defer deps.Close()
+
+	server := rest.MustNewServer(cfg.RestConf)
+	defer server.Stop()
+
+	registerRoutes(server)
+	server.Start()
+}
+
+func mustLoadConfig() config.HTTPConfig {
 	file := flag.String("f", "etc/server.yaml", "configuration file")
 	flag.Parse()
 
 	var cfg config.HTTPConfig
 	conf.MustLoad(*file, &cfg)
-	deps, err := svc.NewServiceContext(context.Background(), cfg.MySQL)
-	logx.Must(err)
-	defer deps.Close()
+	return cfg
+}
 
-	server := rest.MustNewServer(cfg.RestConf)
-	defer server.Stop()
-	server.AddRoute(rest.Route{Method: http.MethodGet, Path: "/healthz", Handler: handler.Health})
-	server.Start()
+func mustNewServiceContext(mysqlConfig *config.MySQLConfig) *svc.ServiceContext {
+	deps, err := svc.NewServiceContext(context.Background(), mysqlConfig)
+	logx.Must(err)
+	return deps
+}
+
+func registerRoutes(server *rest.Server) {
+	server.AddRoute(rest.Route{
+		Method:  http.MethodGet,
+		Path:    "/healthz",
+		Handler: handler.Health,
+	})
 }
