@@ -4,6 +4,10 @@
 
 Go 模块 `example.com/iam-service` 包含三个独立程序。客户端暂未注册路由，管理端提供 GET /healthz，gRPC 仅提供健康检查。
 
+## 用 TypeScript 学习 Go
+
+当用户觉得某段 Go 代码难以理解时，先展示相关的 Go 代码，再用一个简短的 TypeScript 示例模拟它的行为。用相同的输入逐步对照两段代码的执行过程，最后指出哪些地方无法直接类比，并解释 Go 在这些地方的实际行为。
+
 ## 仓库布局
 
 - `cmd/server/`、`cmd/service/`、`cmd/rpc/` 分别启动管理端 HTTP、客户端 HTTP 和 gRPC。

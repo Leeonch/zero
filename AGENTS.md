@@ -4,6 +4,10 @@ This project is for learning Go through the migration of the existing NestJS `ia
 
 One Go module (`example.com/iam-service`) builds three independent programs. Client HTTP has no registered routes, admin HTTP serves GET /healthz, and gRPC provides health checks only.
 
+## Learning Go with TypeScript
+
+When the user finds Go code hard to follow, show the relevant Go snippet and simulate its behavior with a small TypeScript example. Walk through both versions using the same input, then point out where the analogy breaks down and how Go handles those details.
+
 ## Repository layout
 
 - `cmd/server/`, `cmd/service/`, and `cmd/rpc/` start admin HTTP, client HTTP, and gRPC respectively.
